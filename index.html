@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel CLT - Overlay</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: transparent;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Container do menu flutuante */
+        .overlay-menu {
+            width: 380px;
+            background: rgba(15, 15, 20, 0.96);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #e0e0e0;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            user-select: none;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #a0b0ff;
+            letter-spacing: 0.5px;
+        }
+
+        .separator {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 18px 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #555;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .custom-checkbox.checked {
+            background: #6366f1;
+            border-color: #6366f1;
+        }
+
+        .slider-container {
+            margin: 24px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #6366f1;
+            background: #333;
+            height: 6px;
+            border-radius: 999px;
+        }
+
+        .value {
+            font-weight: 500;
+            color: #a0b0ff;
+        }
+
+        .apply-btn {
+            width: 100%;
+            padding: 14px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .apply-btn:hover {
+            background: #6366f1;
+            transform: translateY(-2px);
+        }
+
+        .apply-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-menu" id="menu">
+        <div class="title">Painel CLT</div>
+        <div class="separator"></div>
+
+        <div class="checkbox-group">
+            <div class="checkbox-item" onclick="toggleCheck(this)">
+                <div class="custom-checkbox" id="check1"></div>
+                <span>Ajuste de Sensi</span>
+            </div>
+            
+            <div class="checkbox-item" onclick="toggleCheck(this)">
+                <div class="custom-checkbox" id="check2"></div>
+                <span>Otimização de FPS</span>
+            </div>
+            
+            <div class="checkbox-item" onclick="toggleCheck(this)">
+                <div class="custom-checkbox" id="check3"></div>
+                <span>Limpeza de Cache</span>
+            </div>
+        </div>
+
+        <div class="slider-container">
+            <div class="slider-label">
+                <span>Intensidade</span>
+                <span class="value" id="sliderValue">50%</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" id="intensitySlider" 
+                   oninput="updateSlider(this)">
+        </div>
+
+        <button class="apply-btn" onclick="aplicarConfiguracoes()">
+            Aplicar Configurações
+        </button>
+    </div>
+
+    <script>
+        // Estado das checkboxes
+        let checks = {
+            check1: false,
+            check2: false,
+            check3: false
+        };
+
+        function toggleCheck(element) {
+            const checkbox = element.querySelector('.custom-checkbox');
+            const id = checkbox.id;
+            
+            checks[id] = !checks[id];
+            
+            if (checks[id]) {
+                checkbox.classList.add('checked');
+                checkbox.innerHTML = '✓';
+            } else {
+                checkbox.classList.remove('checked');
+                checkbox.innerHTML = '';
+            }
+        }
+
+        function updateSlider(slider) {
+            document.getElementById('sliderValue').textContent = slider.value + '%';
+        }
+
+        function aplicarConfiguracoes() {
+            const intensidade = document.getElementById('intensitySlider').value;
+            
+            let mensagem = "✅ Configurações aplicadas!\n\n";
+            mensagem += `Intensidade: ${intensidade}%\n`;
+            mensagem += `Ajuste de Sensi: ${checks.check1 ? 'Ativado' : 'Desativado'}\n`;
+            mensagem += `Otimização de FPS: ${checks.check2 ? 'Ativado' : 'Desativado'}\n`;
+            mensagem += `Limpeza de Cache: ${checks.check3 ? 'Ativado' : 'Desativado'}`;
+            
+            alert(mensagem);
+            
+            // Efeito visual no botão
+            const btn = document.querySelector('.apply-btn');
+            btn.textContent = "Aplicado!";
+            btn.style.background = "#22c55e";
+            
+            setTimeout(() => {
+                btn.textContent = "Aplicar Configurações";
+                btn.style.background = "#4f46e5";
+            }, 2000);
+        }
+
+        // Permite arrastar o menu
+        const menu = document.getElementById('menu');
+        let isDragging = false;
+        let currentX, currentY, initialX, initialY;
+
+        menu.addEventListener('mousedown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+            
+            isDragging = true;
+            initialX = e.clientX - currentX;
+            initialY = e.clientY - currentY;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+                
+                menu.style.position = 'absolute';
+                menu.style.left = currentX + 'px';
+                menu.style.top = currentY + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Posicionamento inicial
+        window.onload = () => {
+            currentX = window.innerWidth / 2 - 190;
+            currentY = window.innerHeight / 2 - 200;
+            menu.style.position = 'absolute';
+            menu.style.left = currentX + 'px';
+            menu.style.top = currentY + 'px';
+        };
+    </script>
+
+</body>
+</html>
